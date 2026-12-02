@@ -1038,3 +1038,272 @@ renderizarDetalhesAtivo(estadoApp.ativoSelecionado);
     atualizarContadorDiagnostico();
     renderizarOrdens();
 })();
+/* =========================================================
+   ETAPA 5 — MÓDULO DE COMUNICADOS E DECISÕES
+   Filtros por categoria • Ciência de leitura • localStorage
+========================================================= */
+(() => {
+    const formCom = document.getElementById("form-comunicado");
+    if (!formCom) return;
+
+    const CHAVE_COMUNICADOS = "metalurgica_comunicados_v1";
+
+    const el = {
+        lista: document.getElementById("lista-comunicados"),
+        vazia: document.getElementById("lista-comunicados-vazia"),
+        contador: document.getElementById("contador-comunicados"),
+        filtros: document.querySelectorAll(".filtro-cat"),
+        feedback: document.getElementById("feedback-comunicado-sucesso"),
+        categoria: document.getElementById("com-categoria"),
+        titulo: document.getElementById("com-titulo"),
+        autor: document.getElementById("com-autor"),
+        turno: document.getElementById("com-turno"),
+        mensagem: document.getElementById("com-mensagem"),
+        fixar: document.getElementById("com-fixar")
+    };
+
+    const COMUNICADOS_INICIAIS = [
+        {
+            id: "COM-001",
+            categoria: "Segurança NR-12",
+            titulo: "Bloqueio obrigatório (LOTO) na Célula de Solda 02",
+            autor: "SESMT / Eng. Segurança",
+            turno: "Todos os Turnos",
+            mensagem: "Antes de acessar o perímetro do robô R-05 para inspeção do cabeçote, aplicar cadeado de bloqueio no seccionador principal e confirmar pressão zero na linha pneumática.",
+            dataHora: "Hoje às 07:15",
+            fixado: true,
+            lido: false
+        },
+        {
+            id: "COM-002",
+            categoria: "Engenharia",
+            titulo: "Ajuste de parâmetro de corrente na solda ponto",
+            autor: "Eng. Mariana Costa",
+            turno: "1º Turno (06h–14h)",
+            mensagem: "Reduzida a janela de pico em 4% nos lotes de chapa 1,5 mm para conter o aquecimento dos eletrodos. Monitorar temperatura nas próximas 4 horas.",
+            dataHora: "Hoje às 10:40",
+            fixado: false,
+            lido: false
+        },
+        {
+            id: "COM-003",
+            categoria: "Passagem de Turno",
+            titulo: "Pendência de lubrificação preventiva na Prensa P-04",
+            autor: "Carlos Eduardo (Manutenção)",
+            turno: "2º Turno (14h–22h)",
+            mensagem: "Prensa operando normalmente, porém o reservatório auxiliar da unidade hidráulica está em 35%. Reabastecer na janela programada das 18h.",
+            dataHora: "Hoje às 13:55",
+            fixado: false,
+            lido: false
+        }
+    ];
+
+    let categoriaAtiva = "Todas";
+    let comunicados = lerComunicados();
+
+    function sanitizar(valor) {
+        return String(valor || "").replace(/[<>]/g, "").trim();
+    }
+
+    function lerComunicados() {
+        try {
+            const salvo = localStorage.getItem(CHAVE_COMUNICADOS);
+            if (!salvo) return [...COMUNICADOS_INICIAIS];
+            const parsed = JSON.parse(salvo);
+            return Array.isArray(parsed) && parsed.length > 0 ? parsed : [...COMUNICADOS_INICIAIS];
+        } catch {
+            return [...COMUNICADOS_INICIAIS];
+        }
+    }
+
+    function salvarComunicados() {
+        try {
+            localStorage.setItem(CHAVE_COMUNICADOS, JSON.stringify(comunicados));
+        } catch {
+            // Ignora caso o navegador bloqueie storage
+        }
+    }
+
+    function classeCategoria(cat) {
+        if (cat === "Segurança NR-12") return "cat-nr12";
+        if (cat === "Engenharia") return "cat-engenharia";
+        return "cat-turno";
+    }
+
+    function dataHoraAtual() {
+        const agora = new Date();
+        return `${agora.toLocaleDateString("pt-BR")} às ${agora.toLocaleTimeString("pt-BR", {
+            hour: "2-digit",
+            minute: "2-digit"
+        })}`;
+    }
+
+    function renderizarComunicados() {
+        const filtrados = comunicados
+            .filter((item) => categoriaAtiva === "Todas" || item.categoria === categoriaAtiva)
+            .sort((a, b) => Number(b.fixado) - Number(a.fixado));
+
+        const total = filtrados.length;
+        el.contador.textContent = total === 1 ? "1 comunicado" : `${total} comunicados`;
+        el.vazia.hidden = total > 0;
+        el.lista.replaceChildren();
+
+        if (total === 0) return;
+
+        const frag = document.createDocumentFragment();
+
+        filtrados.forEach((item) => {
+            const catClass = classeCategoria(item.categoria);
+
+            const li = document.createElement("li");
+            li.className = `card-comunicado ${catClass}${item.lido ? " lido" : ""}`;
+
+            const topo = document.createElement("div");
+            topo.className = "card-comunicado-topo";
+
+            const tags = document.createElement("div");
+            tags.className = "card-comunicado-tags";
+
+            const badgeCat = document.createElement("span");
+            badgeCat.className = `badge-categoria ${catClass}`;
+            badgeCat.textContent = item.categoria;
+            tags.appendChild(badgeCat);
+
+            if (item.fixado) {
+                const badgeFix = document.createElement("span");
+                badgeFix.className = "badge-fixado";
+                badgeFix.textContent = "PRIORITÁRIO";
+                tags.appendChild(badgeFix);
+            }
+
+            const dataSpan = document.createElement("span");
+            dataSpan.style.fontSize = "0.78rem";
+            dataSpan.style.color = "#64748b";
+            dataSpan.textContent = item.dataHora;
+
+            topo.append(tags, dataSpan);
+
+            const titulo = document.createElement("h4");
+            titulo.className = "card-comunicado-titulo";
+            titulo.textContent = item.titulo;
+
+            const texto = document.createElement("p");
+            texto.className = "card-comunicado-texto";
+            texto.textContent = item.mensagem;
+
+            const rodape = document.createElement("div");
+            rodape.className = "card-comunicado-rodape";
+
+            const meta = document.createElement("span");
+            meta.textContent = `${item.autor} • ${item.turno}`;
+
+            const btnCiencia = document.createElement("button");
+            btnCiencia.type = "button";
+            btnCiencia.className = `botao-ciencia${item.lido ? " confirmado" : ""}`;
+            btnCiencia.setAttribute("aria-pressed", String(Boolean(item.lido)));
+            btnCiencia.textContent = item.lido ? "✓ Ciência registrada" : "Registrar ciência";
+            btnCiencia.addEventListener("click", () => {
+                item.lido = !item.lido;
+                salvarComunicados();
+                renderizarComunicados();
+            });
+
+            rodape.append(meta, btnCiencia);
+            li.append(topo, titulo, texto, rodape);
+            frag.appendChild(li);
+        });
+
+        el.lista.appendChild(frag);
+    }
+
+    /* Filtros de categoria */
+    el.filtros.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            categoriaAtiva = btn.dataset.categoria || "Todas";
+            el.filtros.forEach((b) => {
+                const ativo = b === btn;
+                b.classList.toggle("ativo", ativo);
+                b.setAttribute("aria-pressed", String(ativo));
+            });
+            renderizarComunicados();
+        });
+    });
+
+    /* Validação do formulário */
+    function marcarErro(campo, idErro, msg) {
+        const span = document.getElementById(idErro);
+        if (span) span.textContent = msg;
+        const invalido = Boolean(msg);
+        campo.setAttribute("aria-invalid", String(invalido));
+        campo.classList.toggle("campo-invalido", invalido);
+        campo.classList.toggle("campo-valido", !invalido && sanitizar(campo.value) !== "");
+    }
+
+    function validarCampoCom(campo) {
+        const val = sanitizar(campo.value);
+        switch (campo.id) {
+            case "com-titulo": {
+                const err = val.length >= 5 ? "" : "Informe um título com pelo menos 5 caracteres.";
+                marcarErro(campo, "erro-com-titulo", err);
+                return !err;
+            }
+            case "com-autor": {
+                const err = val.length >= 3 ? "" : "Informe o responsável pela publicação.";
+                marcarErro(campo, "erro-com-autor", err);
+                return !err;
+            }
+            case "com-mensagem": {
+                const err = val.length >= 12 ? "" : "Descreva o comunicado com pelo menos 12 caracteres.";
+                marcarErro(campo, "erro-com-mensagem", err);
+                return !err;
+            }
+            default:
+                return true;
+        }
+    }
+
+    const camposObrigatorios = [el.titulo, el.autor, el.mensagem];
+    camposObrigatorios.forEach((c) => {
+        c.addEventListener("input", () => validarCampoCom(c));
+        c.addEventListener("blur", () => validarCampoCom(c));
+    });
+
+    formCom.addEventListener("submit", (e) => {
+        e.preventDefault();
+        el.feedback.hidden = true;
+
+        const resultados = camposObrigatorios.map((c) => validarCampoCom(c));
+        if (resultados.includes(false)) {
+            const primeiro = camposObrigatorios.find((c) => c.getAttribute("aria-invalid") === "true");
+            if (primeiro) primeiro.focus();
+            return;
+        }
+
+        const novo = {
+            id: `COM-${Date.now()}`,
+            categoria: sanitizar(el.categoria.value),
+            titulo: sanitizar(el.titulo.value),
+            autor: sanitizar(el.autor.value),
+            turno: sanitizar(el.turno.value),
+            mensagem: sanitizar(el.mensagem.value),
+            dataHora: dataHoraAtual(),
+            fixado: Boolean(el.fixar.checked),
+            lido: false
+        };
+
+        comunicados.unshift(novo);
+        salvarComunicados();
+        renderizarComunicados();
+
+        formCom.reset();
+        camposObrigatorios.forEach((c) => {
+            c.classList.remove("campo-invalido", "campo-valido");
+            c.setAttribute("aria-invalid", "false");
+        });
+
+        el.feedback.textContent = `Comunicado "${novo.titulo}" publicado em ${novo.categoria}.`;
+        el.feedback.hidden = false;
+    });
+
+    renderizarComunicados();
+})();

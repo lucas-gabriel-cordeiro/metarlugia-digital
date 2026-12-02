@@ -556,7 +556,130 @@
                             UNIDADE INDUSTRIAL / COMUNICAÇÃO INTERNA
                         </span>
                         <h2>Comunicados e Decisões</h2>
-                        <p>Mural de avisos de Engenharia, Segurança (NR-12) e Passagem de Turno.</p>
+                        <p>Diretrizes de Engenharia, alertas de Segurança NR-12 e registros de Passagem de Turno.</p>
+                    </div>
+                </header>
+
+                <div class="grid-comunicados">
+
+                    <!-- MURAL DE COMUNICADOS -->
+                    <section class="painel-comunicados" aria-labelledby="titulo-mural-comunicados">
+                        <div class="cabecalho-painel">
+                            <h3 id="titulo-mural-comunicados">Mural do Turno</h3>
+                            <span id="contador-comunicados">0 comunicados</span>
+                        </div>
+
+                        <div class="filtros-comunicados" role="group" aria-label="Filtrar comunicados por categoria">
+                            <button type="button" class="filtro-cat ativo" data-categoria="Todas" aria-pressed="true">
+                                Todas
+                            </button>
+                            <button type="button" class="filtro-cat" data-categoria="Engenharia" aria-pressed="false">
+                                Engenharia
+                            </button>
+                            <button type="button" class="filtro-cat" data-categoria="Segurança NR-12" aria-pressed="false">
+                                Segurança NR-12
+                            </button>
+                            <button type="button" class="filtro-cat" data-categoria="Passagem de Turno" aria-pressed="false">
+                                Passagem de Turno
+                            </button>
+                        </div>
+
+                        <div class="lista-comunicados-vazia" id="lista-comunicados-vazia" hidden>
+                            <p>Nenhum comunicado encontrado para esta categoria.</p>
+                            <small>Selecione "Todas" ou publique um novo registro ao lado.</small>
+                        </div>
+
+                        <ul class="lista-comunicados" id="lista-comunicados"></ul>
+                    </section>
+
+                    <!-- FORMULÁRIO DE NOVO COMUNICADO -->
+                    <section class="painel-comunicados" aria-labelledby="titulo-form-comunicado">
+                        <div class="cabecalho-painel">
+                            <h3 id="titulo-form-comunicado">Publicar Comunicado / Decisão</h3>
+                            <span>Campos com * são obrigatórios</span>
+                        </div>
+
+                        <div class="alerta-sucesso-os" id="feedback-comunicado-sucesso" role="status" aria-live="polite" hidden></div>
+
+                        <form id="form-comunicado" class="formulario-os" novalidate>
+                            <div class="campo-form">
+                                <label for="com-categoria">Categoria *</label>
+                                <select id="com-categoria" name="categoria" required aria-describedby="erro-com-categoria">
+                                    <option value="Engenharia">Engenharia</option>
+                                    <option value="Segurança NR-12">Segurança NR-12</option>
+                                    <option value="Passagem de Turno" selected>Passagem de Turno</option>
+                                </select>
+                                <span class="mensagem-erro" id="erro-com-categoria" role="alert"></span>
+                            </div>
+
+                            <div class="campo-form">
+                                <label for="com-titulo">Título do Comunicado *</label>
+                                <input
+                                    type="text"
+                                    id="com-titulo"
+                                    name="titulo"
+                                    placeholder="Ex: Troca de sensor de cortina de luz na Prensa P-04"
+                                    required
+                                    minlength="5"
+                                    aria-describedby="erro-com-titulo"
+                                >
+                                <span class="mensagem-erro" id="erro-com-titulo" role="alert"></span>
+                            </div>
+
+                            <div class="linha-dupla-os">
+                                <div class="campo-form">
+                                    <label for="com-autor">Responsável *</label>
+                                    <input
+                                        type="text"
+                                        id="com-autor"
+                                        name="autor"
+                                        placeholder="Ex: Eng. Mariana Costa"
+                                        required
+                                        minlength="3"
+                                        aria-describedby="erro-com-autor"
+                                    >
+                                    <span class="mensagem-erro" id="erro-com-autor" role="alert"></span>
+                                </div>
+
+                                <div class="campo-form">
+                                    <label for="com-turno">Turno *</label>
+                                    <select id="com-turno" name="turno" required>
+                                        <option value="1º Turno (06h–14h)">1º Turno (06h–14h)</option>
+                                        <option value="2º Turno (14h–22h)">2º Turno (14h–22h)</option>
+                                        <option value="3º Turno (22h–06h)">3º Turno (22h–06h)</option>
+                                        <option value="Geral">Todos os Turnos</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="campo-form">
+                                <label for="com-mensagem">Detalhamento / Decisão *</label>
+                                <textarea
+                                    id="com-mensagem"
+                                    name="mensagem"
+                                    rows="4"
+                                    placeholder="Informe a orientação técnica, bloqueio de segurança ou pendências para a próxima equipe..."
+                                    required
+                                    minlength="12"
+                                    aria-describedby="erro-com-mensagem"
+                                ></textarea>
+                                <span class="mensagem-erro" id="erro-com-mensagem" role="alert"></span>
+                            </div>
+
+                            <label class="check-fixar">
+                                <input type="checkbox" id="com-fixar" name="fixar">
+                                <span>Fixar como aviso prioritário no topo do mural</span>
+                            </label>
+
+                            <div class="acoes-form-os">
+                                <button type="submit" class="botao-primario-os">
+                                    Publicar no Mural
+                                </button>
+                            </div>
+                        </form>
+                    </section>
+
+                </div> Engenharia, Segurança (NR-12) e Passagem de Turno.</p>
                     </div>
                 </header>
 
@@ -574,3 +697,115 @@
 </body>
 
 </html>
+<!-- =========================================
+            TELA 4 — COMUNICADOS E DECISÕES
+            ========================================= -->
+            <div class="tela" id="tela-comunicados" data-tela="comunicados" hidden>
+                <header class="topo-pagina">
+                    <div>
+                        <span class="identificacao-pagina">
+                            UNIDADE INDUSTRIAL / COMUNICAÇÃO INTERNA
+                        </span>
+                        <h2>Comunicados e Decisões</h2>
+                        <p>Diretrizes de Engenharia, alertas de Segurança NR-12 e registros de Passagem de Turno.</p>
+                    </div>
+                </header>
+
+                <div class="grid-comunicados">
+
+                    <!-- MURAL DE COMUNICADOS -->
+                    <section class="painel-comunicados" aria-labelledby="titulo-mural-comunicados">
+                        <div class="cabecalho-painel">
+                            <h3 id="titulo-mural-comunicados">Mural do Turno</h3>
+                            <span id="contador-comunicados">0 comunicados</span>
+                        </div>
+
+                        <div class="filtros-comunicados" role="group" aria-label="Filtrar comunicados por categoria">
+                            <button type="button" class="filtro-cat ativo" data-categoria="Todas" aria-pressed="true">
+                                Todas
+                            </button>
+                            <button type="button" class="filtro-cat" data-categoria="Engenharia" aria-pressed="false">
+                                Engenharia
+                            </button>
+                            <button type="button" class="filtro-cat" data-categoria="Segurança NR-12" aria-pressed="false">
+                                Segurança NR-12
+                            </button>
+                            <button type="button" class="filtro-cat" data-categoria="Passagem de Turno" aria-pressed="false">
+                                Passagem de Turno
+                            </button>
+                        </div>
+
+                        <div class="lista-comunicados-vazia" id="lista-comunicados-vazia" hidden>
+                            <p>Nenhum comunicado encontrado para esta categoria.</p>
+                            <small>Selecione "Todas" ou publique um novo registro ao lado.</small>
+                        </div>
+
+                        <ul class="lista-comunicados" id="lista-comunicados"></ul>
+                    </section>
+
+                    <!-- FORMULÁRIO DE NOVO COMUNICADO -->
+                    <section class="painel-comunicados" aria-labelledby="titulo-form-comunicado">
+                        <div class="cabecalho-painel">
+                            <h3 id="titulo-form-comunicado">Publicar Comunicado / Decisão</h3>
+                            <span>Campos com * são obrigatórios</span>
+                        </div>
+
+                        <div class="alerta-sucesso-os" id="feedback-comunicado-sucesso" role="status" aria-live="polite" hidden></div>
+
+                        <form id="form-comunicado" class="formulario-os" novalidate>
+                            <div class="campo-form">
+                                <label for="com-categoria">Categoria *</label>
+                                <select id="com-categoria" name="categoria" required aria-describedby="erro-com-categoria">
+                                    <option value="Engenharia">Engenharia</option>
+                                    <option value="Segurança NR-12">Segurança NR-12</option>
+                                    <option value="Passagem de Turno" selected>Passagem de Turno</option>
+                                </select>
+                                <span class="mensagem-erro" id="erro-com-categoria" role="alert"></span>
+                            </div>
+
+                            <div class="campo-form">
+                                <label for="com-titulo">Título do Comunicado *</label>
+                                <input
+                                    type="text"
+                                    id="com-titulo"
+                                    name="titulo"
+                                    placeholder="Ex: Troca de sensor de cortina de luz na Prensa P-04"
+                                    required
+                                    minlength="5"
+                                    aria-describedby="erro-com-titulo"
+                                >
+                                <span class="mensagem-erro" id="erro-com-titulo" role="alert"></span>
+                            </div>
+
+                            <div class="linha-dupla-os">
+                                <div class="campo-form">
+                                    <label for="com-autor">Responsável *</label>
+                                    <input
+                                        type="text"
+                                        id="com-autor"
+                                        name="autor"
+                                        placeholder="Ex: Eng. Mariana Costa"
+                                        required
+                                        minlength="3"
+                                        aria-describedby="erro-com-autor"
+                                    >
+                                    <span class="mensagem-erro" id="erro-com-autor" role="alert"></span>
+                                </div>
+
+                                <div class="campo-form">
+                                    <label for="com-turno">Turno *</label>
+                                    <select id="com-turno" name="turno" required>
+                                        <option value="1º Turno (06h–14h)">1º Turno (06h–14h)</option>
+                                        <option value="2º Turno (14h–22h)">2º Turno (14h–22h)</option>
+                                        <option value="3º Turno (22h–06h)">3º Turno (22h–06h)</option>
+                                        <option value="Geral">Todos os Turnos</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="campo-form">
+                                <label for="com-mensagem">Detalhamento / Decisão *</label>
+                                <textarea
+                                    id="com-mensagem"
+                                    name="mensagem"
+                                    rows="4"
