@@ -642,3 +642,399 @@ popularSeletorAtivosDetalhes();
 atualizarIndicadores();
 renderizarEquipamentos();
 renderizarDetalhesAtivo(estadoApp.ativoSelecionado);
+/* =========================================================
+   ETAPA 4 — MÓDULO DE ORDENS DE SERVIÇO (OS)
+   Validação em tempo real • Rascunho localStorage • Proteção XSS
+========================================================= */
+(() => {
+    const formOs = document.getElementById("form-os");
+    if (!formOs) return;
+
+    const CHAVE_RASCUNHO = "metalurgica_os_rascunho_v1";
+    const CHAVE_LISTA_OS = "metalurgica_os_lista_v1";
+
+    const el = {
+        statusRascunho: document.getElementById("status-rascunho"),
+        avisoPreselecao: document.getElementById("os-ativo-preselecionado"),
+        feedbackSucesso: document.getElementById("feedback-os-sucesso"),
+        equipamento: document.getElementById("os-equipamento"),
+        prioridade: document.getElementById("os-prioridade"),
+        solicitante: document.getElementById("os-solicitante"),
+        tipo: document.getElementById("os-tipo"),
+        email: document.getElementById("os-email"),
+        telefone: document.getElementById("os-telefone"),
+        diagnostico: document.getElementById("os-diagnostico"),
+        contadorDiag: document.getElementById("contador-diagnostico"),
+        btnLimpar: document.getElementById("btn-limpar-os"),
+        contadorLista: document.getElementById("contador-lista-os"),
+        listaVazia: document.getElementById("lista-os-vazia"),
+        listaOs: document.getElementById("lista-os")
+    };
+
+    const ATIVOS_FALLBACK = [
+        { id: "R-01", label: "R-01 — Robô Solda Ponto KUKA KR-210" },
+        { id: "R-02", label: "R-02 — Robô Solda MIG ABB IRB-2600" },
+        { id: "P-04", label: "P-04 — Prensa Hidráulica Schuler 800T" },
+        { id: "R-05", label: "R-05 — Robô Solda Ponto FANUC R-2000iC" },
+        { id: "PT-02", label: "PT-02 — Cabine Pintura Eletrostática Dürr" },
+        { id: "R-08", label: "R-08 — Robô Solda MIG Yaskawa Motoman" }
+    ];
+
+    function sanitizar(valor) {
+        return String(valor || "")
+            .replace(/[<>]/g, "")
+            .trim();
+    }
+
+    function lerLocal(chave, padrao) {
+        try {
+            const dado = localStorage.getItem(chave);
+            return dado ? JSON.parse(dado) : padrao;
+        } catch {
+            return padrao;
+        }
+    }
+
+    function salvarLocal(chave, valor) {
+        try {
+            localStorage.setItem(chave, JSON.stringify(valor));
+        } catch {
+            // Ignora caso o navegador bloqueie storage
+        }
+    }
+
+    function dataHoraAtual() {
+        const agora = new Date();
+        return `${agora.toLocaleDateString("pt-BR")} às ${agora.toLocaleTimeString("pt-BR", {
+            hour: "2-digit",
+            minute: "2-digit"
+        })}`;
+    }
+
+    /* 1. Popula o select de equipamentos reaproveitando a Tela 2 */
+    function preencherSelectEquipamentos() {
+        const seletorDetalhes = document.getElementById("seletor-ativo-detalhes");
+        const opcoesOrigem = seletorDetalhes && seletorDetalhes.options.length > 0
+            ? Array.from(seletorDetalhes.options).map((opt) => ({
+                id: opt.value,
+                label: opt.textContent
+            }))
+            : ATIVOS_FALLBACK;
+
+        el.equipamento.replaceChildren();
+        const padrao = document.createElement("option");
+        padrao.value = "";
+        padrao.textContent = "Selecione um equipamento...";
+        el.equipamento.appendChild(padrao);
+
+        opcoesOrigem.forEach((item) => {
+            if (!item.id) return;
+            const opt = document.createElement("option");
+            opt.value = item.id;
+            opt.textContent = item.label;
+            el.equipamento.appendChild(opt);
+        });
+    }
+
+    /* 2. Pré-seleção automática ao clicar em "Abrir OS" nas Telas 1 e 2 */
+    function selecionarEquipamentoNaOs(codigo, prioridadeSugerida) {
+        if (!codigo) return;
+        const existe = Array.from(el.equipamento.options).some((o) => o.value === codigo);
+        if (existe) {
+            el.equipamento.value = codigo;
+            validarCampo(el.equipamento);
+        }
+        if (prioridadeSugerida) {
+            el.prioridade.value = prioridadeSugerida;
+        }
+        if (el.avisoPreselecao) {
+            const textoAtivo = el.equipamento.selectedOptions[0]?.textContent || codigo;
+            el.avisoPreselecao.textContent = `Equipamento selecionado para chamado: ${textoAtivo}`;
+        }
+        salvarRascunho();
+    }
+
+    const btnAlertaOs = document.getElementById("btn-alerta-os");
+    if (btnAlertaOs) {
+        btnAlertaOs.addEventListener("click", () => {
+            selecionarEquipamentoNaOs(btnAlertaOs.dataset.ativo, "Crítica");
+        });
+    }
+
+    const btnDetalheOs = document.getElementById("btn-detalhe-abrir-os");
+    if (btnDetalheOs) {
+        btnDetalheOs.addEventListener("click", () => {
+            const codigoDetalhe = document.getElementById("detalhe-codigo")?.textContent?.trim();
+            selecionarEquipamentoNaOs(btnDetalheOs.dataset.ativo || codigoDetalhe);
+        });
+    }
+
+    const gradeEquipamentos = document.getElementById("grade-equipamentos");
+    if (gradeEquipamentos) {
+        gradeEquipamentos.addEventListener("click", (e) => {
+            const botao = e.target.closest("button");
+            if (!botao) return;
+            const textoBtn = (botao.textContent || "").toLowerCase();
+            if (textoBtn.includes("os")) {
+                const codigo = botao.dataset.ativo || botao.dataset.id || botao.dataset.codigo;
+                selecionarEquipamentoNaOs(codigo);
+            }
+        });
+    }
+
+    /* 3. Validação em tempo real */
+    function marcarEstadoCampo(campo, idErro, mensagem) {
+        const spanErro = document.getElementById(idErro);
+        if (spanErro) spanErro.textContent = mensagem;
+
+        const invalido = Boolean(mensagem);
+        campo.setAttribute("aria-invalid", String(invalido));
+        campo.classList.toggle("campo-invalido", invalido);
+        campo.classList.toggle("campo-valido", !invalido && sanitizar(campo.value) !== "");
+    }
+
+    function atualizarContadorDiagnostico() {
+        const qtd = sanitizar(el.diagnostico.value).length;
+        el.contadorDiag.textContent = `${qtd} / 15 caracteres mínimos`;
+        el.contadorDiag.style.color = qtd >= 15 ? "#15803d" : "#64748b";
+    }
+
+    function validarCampo(campo) {
+        const valor = sanitizar(campo.value);
+
+        switch (campo.id) {
+            case "os-equipamento": {
+                const erro = valor ? "" : "Selecione o equipamento afetado.";
+                marcarEstadoCampo(campo, "erro-os-equipamento", erro);
+                return !erro;
+            }
+            case "os-prioridade": {
+                const erro = valor ? "" : "Defina a prioridade do atendimento.";
+                marcarEstadoCampo(campo, "erro-os-prioridade", erro);
+                return !erro;
+            }
+            case "os-solicitante": {
+                const erro = valor.length >= 3 ? "" : "Informe o nome do solicitante (mínimo 3 caracteres).";
+                marcarEstadoCampo(campo, "erro-os-solicitante", erro);
+                return !erro;
+            }
+            case "os-email": {
+                const regexEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+                const erro = !valor
+                    ? "Informe um e-mail para notificação."
+                    : !regexEmail.test(valor)
+                        ? "Digite um e-mail válido (ex: tecnico@metalurgica.com.br)."
+                        : "";
+                marcarEstadoCampo(campo, "erro-os-email", erro);
+                return !erro;
+            }
+            case "os-telefone": {
+                const apenasDigitos = valor.replace(/\D/g, "");
+                const erro = !valor
+                    ? "Informe um telefone ou WhatsApp com DDD."
+                    : apenasDigitos.length < 10
+                        ? "O telefone deve conter pelo menos 10 dígitos (DDD + número)."
+                        : "";
+                marcarEstadoCampo(campo, "erro-os-telefone", erro);
+                return !erro;
+            }
+            case "os-diagnostico": {
+                atualizarContadorDiagnostico();
+                const erro = !valor
+                    ? "Descreva o diagnóstico preliminar da ocorrência."
+                    : valor.length < 15
+                        ? `Diagnóstico muito curto (faltam ${15 - valor.length} caracteres).`
+                        : "";
+                marcarEstadoCampo(campo, "erro-os-diagnostico", erro);
+                return !erro;
+            }
+            default:
+                return true;
+        }
+    }
+
+    /* 4. Rascunho automático no localStorage */
+    function salvarRascunho() {
+        const rascunho = {
+            equipamento: el.equipamento.value,
+            prioridade: el.prioridade.value,
+            solicitante: el.solicitante.value,
+            tipo: el.tipo.value,
+            email: el.email.value,
+            telefone: el.telefone.value,
+            diagnostico: el.diagnostico.value
+        };
+
+        const temConteudo = Object.values(rascunho).some((v) => sanitizar(v) !== "" && v !== "Média" && v !== "Corretiva");
+        if (temConteudo) {
+            salvarLocal(CHAVE_RASCUNHO, rascunho);
+            el.statusRascunho.hidden = false;
+        }
+    }
+
+    function restaurarRascunho() {
+        const rascunho = lerLocal(CHAVE_RASCUNHO, null);
+        if (!rascunho) return;
+
+        el.equipamento.value = rascunho.equipamento || "";
+        el.prioridade.value = rascunho.prioridade || "Média";
+        el.solicitante.value = rascunho.solicitante || "";
+        el.tipo.value = rascunho.tipo || "Corretiva";
+        el.email.value = rascunho.email || "";
+        el.telefone.value = rascunho.telefone || "";
+        el.diagnostico.value = rascunho.diagnostico || "";
+        el.statusRascunho.hidden = false;
+        atualizarContadorDiagnostico();
+    }
+
+    function limparFormularioERascunho() {
+        formOs.reset();
+        localStorage.removeItem(CHAVE_RASCUNHO);
+        el.statusRascunho.hidden = true;
+        atualizarContadorDiagnostico();
+
+        [el.equipamento, el.prioridade, el.solicitante, el.email, el.telefone, el.diagnostico].forEach((c) => {
+            c.classList.remove("campo-invalido", "campo-valido");
+            c.setAttribute("aria-invalid", "false");
+        });
+        formOs.querySelectorAll(".mensagem-erro").forEach((span) => {
+            span.textContent = "";
+        });
+    }
+
+    /* 5. Renderização segura da lista de OS (sem innerHTML) */
+    let listaOrdens = lerLocal(CHAVE_LISTA_OS, []);
+
+    function classePrioridade(prioridade) {
+        const mapa = {
+            "Crítica": { card: "prioridade-critica", badge: "critica" },
+            "Alta": { card: "prioridade-alta", badge: "alta" },
+            "Média": { card: "", badge: "media" },
+            "Baixa": { card: "", badge: "baixa" }
+        };
+        return mapa[prioridade] || { card: "", badge: "media" };
+    }
+
+    function renderizarOrdens() {
+        const total = listaOrdens.length;
+        el.contadorLista.textContent = total === 1 ? "1 OS registrada" : `${total} OS registradas`;
+        el.listaVazia.hidden = total > 0;
+        el.listaOs.replaceChildren();
+
+        if (total === 0) return;
+
+        const frag = document.createDocumentFragment();
+
+        listaOrdens.forEach((os) => {
+            const estilo = classePrioridade(os.prioridade);
+
+            const li = document.createElement("li");
+            li.className = `card-os ${estilo.card}`.trim();
+
+            const topo = document.createElement("div");
+            topo.className = "card-os-topo";
+
+            const protocolo = document.createElement("span");
+            protocolo.className = "card-os-protocolo";
+            protocolo.textContent = `${os.protocolo} • ${os.tipo}`;
+
+            const badge = document.createElement("span");
+            badge.className = `badge-prioridade ${estilo.badge}`;
+            badge.textContent = os.prioridade;
+
+            topo.append(protocolo, badge);
+
+            const ativo = document.createElement("h4");
+            ativo.className = "card-os-ativo";
+            ativo.textContent = os.equipamentoLabel;
+
+            const diag = document.createElement("p");
+            diag.className = "card-os-diagnostico";
+            diag.textContent = os.diagnostico;
+
+            const meta = document.createElement("div");
+            meta.className = "card-os-meta";
+
+            const sSolicitante = document.createElement("span");
+            sSolicitante.textContent = `Solicitante: ${os.solicitante}`;
+
+            const sContato = document.createElement("span");
+            sContato.textContent = `Contato: ${os.telefone} (${os.email})`;
+
+            const sData = document.createElement("span");
+            sData.textContent = `Aberta em: ${os.dataHora}`;
+
+            meta.append(sSolicitante, sContato, sData);
+            li.append(topo, ativo, diag, meta);
+            frag.appendChild(li);
+        });
+
+        el.listaOs.appendChild(frag);
+    }
+
+    /* 6. Eventos do formulário */
+    const camposValidaveis = [
+        el.equipamento,
+        el.prioridade,
+        el.solicitante,
+        el.email,
+        el.telefone,
+        el.diagnostico
+    ];
+
+    camposValidaveis.forEach((campo) => {
+        const evento = campo.tagName === "SELECT" ? "change" : "input";
+        campo.addEventListener(evento, () => {
+            validarCampo(campo);
+            salvarRascunho();
+        });
+        campo.addEventListener("blur", () => validarCampo(campo));
+    });
+
+    el.tipo.addEventListener("change", salvarRascunho);
+
+    el.btnLimpar.addEventListener("click", () => {
+        limparFormularioERascunho();
+        el.feedbackSucesso.hidden = true;
+    });
+
+    formOs.addEventListener("submit", (e) => {
+        e.preventDefault();
+        el.feedbackSucesso.hidden = true;
+
+        const validacoes = camposValidaveis.map((campo) => validarCampo(campo));
+        if (validacoes.includes(false)) {
+            const primeiroErro = camposValidaveis.find((c) => c.getAttribute("aria-invalid") === "true");
+            if (primeiroErro) primeiroErro.focus();
+            return;
+        }
+
+        const sequencia = String(listaOrdens.length + 1).padStart(4, "0");
+        const novaOs = {
+            protocolo: `OS-2026-${sequencia}`,
+            equipamentoId: sanitizar(el.equipamento.value),
+            equipamentoLabel: sanitizar(el.equipamento.selectedOptions[0]?.textContent || el.equipamento.value),
+            prioridade: sanitizar(el.prioridade.value),
+            tipo: sanitizar(el.tipo.value),
+            solicitante: sanitizar(el.solicitante.value),
+            email: sanitizar(el.email.value),
+            telefone: sanitizar(el.telefone.value),
+            diagnostico: sanitizar(el.diagnostico.value),
+            dataHora: dataHoraAtual()
+        };
+
+        listaOrdens.unshift(novaOs);
+        salvarLocal(CHAVE_LISTA_OS, listaOrdens);
+        renderizarOrdens();
+        limparFormularioERascunho();
+
+        el.feedbackSucesso.textContent = `Ordem de Serviço ${novaOs.protocolo} emitida com sucesso.`;
+        el.feedbackSucesso.hidden = false;
+    });
+
+    /* Inicialização */
+    preencherSelectEquipamentos();
+    restaurarRascunho();
+    atualizarContadorDiagnostico();
+    renderizarOrdens();
+})();

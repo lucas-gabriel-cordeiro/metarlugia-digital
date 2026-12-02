@@ -391,8 +391,9 @@
 
             </div>
 
+            
             <!-- =========================================
-            TELA 3 — ORDENS DE SERVIÇO (ETAPA 4)
+            TELA 3 — ORDENS DE SERVIÇO
             ========================================= -->
             <div class="tela" id="tela-ordens" data-tela="ordens" hidden>
                 <header class="topo-pagina">
@@ -401,16 +402,148 @@
                             UNIDADE INDUSTRIAL / MANUTENÇÃO
                         </span>
                         <h2>Ordens de Serviço (OS)</h2>
-                        <p>Abertura, validação e histórico de chamados de manutenção.</p>
+                        <p>Abertura, validação e acompanhamento de chamados de manutenção.</p>
                     </div>
+
+                    <span class="badge-rascunho" id="status-rascunho" hidden>
+                        ● Rascunho salvo automaticamente
+                    </span>
                 </header>
 
-                <section class="placeholder-etapa">
-                    <h3>Módulo de Ordens de Serviço pronto para a Etapa 4</h3>
-                    <p id="os-ativo-preselecionado">
-                        Nenhum equipamento pré-selecionado ainda.
-                    </p>
-                </section>
+                <div class="aviso-preselecao" id="os-ativo-preselecionado">
+                    Selecione um equipamento abaixo ou clique em "Abrir OS" no Monitoramento.
+                </div>
+
+                <div class="grid-ordens">
+
+                    <!-- FORMULÁRIO DE ABERTURA DE OS -->
+                    <section class="painel-os" aria-labelledby="titulo-form-os">
+                        <div class="cabecalho-painel">
+                            <h3 id="titulo-form-os">Abrir Nova Ordem de Serviço</h3>
+                            <span>Campos com * são obrigatórios</span>
+                        </div>
+
+                        <div class="alerta-sucesso-os" id="feedback-os-sucesso" role="status" aria-live="polite" hidden></div>
+
+                        <form id="form-os" class="formulario-os" novalidate>
+                            <div class="linha-dupla-os">
+                                <div class="campo-form">
+                                    <label for="os-equipamento">Equipamento / Ativo *</label>
+                                    <select id="os-equipamento" name="equipamento" required aria-describedby="erro-os-equipamento">
+                                        <option value="">Selecione um equipamento...</option>
+                                    </select>
+                                    <span class="mensagem-erro" id="erro-os-equipamento" role="alert"></span>
+                                </div>
+
+                                <div class="campo-form">
+                                    <label for="os-prioridade">Prioridade *</label>
+                                    <select id="os-prioridade" name="prioridade" required aria-describedby="erro-os-prioridade">
+                                        <option value="Crítica">Crítica (Parada de linha)</option>
+                                        <option value="Alta">Alta (Risco iminente)</option>
+                                        <option value="Média" selected>Média (Programar no turno)</option>
+                                        <option value="Baixa">Baixa (Preventiva)</option>
+                                    </select>
+                                    <span class="mensagem-erro" id="erro-os-prioridade" role="alert"></span>
+                                </div>
+                            </div>
+
+                            <div class="linha-dupla-os">
+                                <div class="campo-form">
+                                    <label for="os-solicitante">Técnico / Solicitante *</label>
+                                    <input
+                                        type="text"
+                                        id="os-solicitante"
+                                        name="solicitante"
+                                        placeholder="Ex: Carlos Eduardo"
+                                        required
+                                        minlength="3"
+                                        aria-describedby="erro-os-solicitante"
+                                    >
+                                    <span class="mensagem-erro" id="erro-os-solicitante" role="alert"></span>
+                                </div>
+
+                                <div class="campo-form">
+                                    <label for="os-tipo">Tipo de Manutenção *</label>
+                                    <select id="os-tipo" name="tipo" required>
+                                        <option value="Corretiva">Corretiva</option>
+                                        <option value="Preditiva">Preditiva</option>
+                                        <option value="Preventiva">Preventiva</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="linha-dupla-os">
+                                <div class="campo-form">
+                                    <label for="os-email">E-mail para notificação *</label>
+                                    <input
+                                        type="email"
+                                        id="os-email"
+                                        name="email"
+                                        placeholder="tecnico@metalurgica.com.br"
+                                        required
+                                        aria-describedby="erro-os-email"
+                                    >
+                                    <span class="mensagem-erro" id="erro-os-email" role="alert"></span>
+                                </div>
+
+                                <div class="campo-form">
+                                    <label for="os-telefone">Telefone / WhatsApp (com DDD) *</label>
+                                    <input
+                                        type="tel"
+                                        id="os-telefone"
+                                        name="telefone"
+                                        placeholder="(49) 99999-0000"
+                                        required
+                                        aria-describedby="erro-os-telefone"
+                                    >
+                                    <span class="mensagem-erro" id="erro-os-telefone" role="alert"></span>
+                                </div>
+                            </div>
+
+                            <div class="campo-form">
+                                <div class="label-com-contador">
+                                    <label for="os-diagnostico">Diagnóstico / Descrição da Ocorrência *</label>
+                                    <small id="contador-diagnostico">0 / 15 caracteres mínimos</small>
+                                </div>
+                                <textarea
+                                    id="os-diagnostico"
+                                    name="diagnostico"
+                                    rows="4"
+                                    placeholder="Descreva sintomas, códigos de alarme, peças afetadas e ações iniciais..."
+                                    required
+                                    minlength="15"
+                                    aria-describedby="erro-os-diagnostico"
+                                ></textarea>
+                                <span class="mensagem-erro" id="erro-os-diagnostico" role="alert"></span>
+                            </div>
+
+                            <div class="acoes-form-os">
+                                <button type="button" class="botao-secundario-os" id="btn-limpar-os">
+                                    Limpar rascunho
+                                </button>
+                                <button type="submit" class="botao-primario-os" id="btn-emitir-os">
+                                    Emitir Ordem de Serviço
+                                </button>
+                            </div>
+                        </form>
+                    </section>
+
+                    <!-- LISTA DE ORDENS DE SERVIÇO EMITIDAS -->
+                    <section class="painel-os" aria-labelledby="titulo-lista-os">
+                        <div class="cabecalho-painel">
+                            <h3 id="titulo-lista-os">Ordens Emitidas</h3>
+                            <span id="contador-lista-os">0 OS registradas</span>
+                        </div>
+
+                        <div class="lista-os-vazia" id="lista-os-vazia">
+                            <p>Nenhuma Ordem de Serviço aberta até o momento.</p>
+                            <small>Preencha o formulário ao lado para registrar o primeiro chamado.</small>
+                        </div>
+
+                        <ul class="lista-os" id="lista-os"></ul>
+                    </section>
+
+                </div>
             </div>
 
             <!-- =========================================
