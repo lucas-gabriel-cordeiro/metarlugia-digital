@@ -1026,3 +1026,365 @@ select:focus-visible {
     }
 
 }
+/* =========================================================
+   UTILITÁRIOS DE ACESSIBILIDADE E CONTROLE DE TELAS
+========================================================= */
+
+.tela[hidden],
+[hidden] {
+    display: none !important;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* =========================================================
+   TELA 2 — DETALHES DO ROBÔ / ATIVO
+========================================================= */
+
+.barra-acoes-detalhe {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.seletor-ativo-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 220px;
+}
+
+.seletor-ativo-wrapper label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #475569;
+}
+
+.seletor-ativo-wrapper select {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #0f172a;
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.botao-voltar {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #0f172a;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.botao-voltar:hover {
+    background-color: #f1f5f9;
+    border-color: #94a3b8;
+}
+
+/* Card de resumo principal do ativo */
+.resumo-ativo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid #0f4c5c;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.resumo-ativo-info {
+    flex: 1 1 320px;
+}
+
+.resumo-ativo-topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.codigo-maquina {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.85rem;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background-color: #e2e8f0;
+    color: #0f172a;
+}
+
+.badge-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background-color: #f1f5f9;
+    color: #334155;
+}
+
+.badge-status.ok,
+.badge-status.status-ok {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.badge-status.atencao,
+.badge-status.status-atencao {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.badge-status.falha,
+.badge-status.status-falha {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.resumo-setor {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #475569;
+}
+
+.resumo-ativo-info h3 {
+    margin: 0 0 6px;
+    font-size: 1.35rem;
+    color: #0f172a;
+}
+
+.resumo-ativo-info p {
+    margin: 0;
+    font-size: 0.95rem;
+    color: #475569;
+}
+
+.resumo-ativo-acoes {
+    display: flex;
+    align-items: center;
+}
+
+.botao-abrir-os {
+    min-height: 46px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 8px;
+    background-color: #b91c1c;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.94rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.botao-abrir-os:hover {
+    background-color: #991b1b;
+}
+
+/* Grade de telemetria (5 cartões) */
+.grade-telemetria-detalhe {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.cartao-telemetria {
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.cartao-telemetria span {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #475569;
+}
+
+.cartao-telemetria strong {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.2;
+}
+
+.cartao-telemetria small {
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+/* Bloco inferior: Ficha técnica + Histórico */
+.grid-detalhes-inferior {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+}
+
+.painel-detalhe {
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+.cabecalho-painel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.cabecalho-painel h3 {
+    margin: 0;
+    font-size: 1.05rem;
+    color: #0f172a;
+}
+
+.cabecalho-painel span {
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+/* Tabela de ficha técnica */
+.tabela-responsiva {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.tabela-tecnica {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+}
+
+.tabela-tecnica th,
+.tabela-tecnica td {
+    padding: 11px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+}
+
+.tabela-tecnica tr:last-child th,
+.tabela-tecnica tr:last-child td {
+    border-bottom: none;
+}
+
+.tabela-tecnica th {
+    width: 44%;
+    font-weight: 600;
+    color: #475569;
+}
+
+.tabela-tecnica td {
+    font-weight: 600;
+    color: #0f172a;
+}
+
+/* Lista de histórico de eventos */
+.lista-historico {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.lista-historico li {
+    padding: 12px 14px;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #0f4c5c;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    color: #1e293b;
+}
+
+/* =========================================================
+   PLACEHOLDERS (TELAS 3 E 4)
+========================================================= */
+
+.placeholder-etapa {
+    background-color: #ffffff;
+    border: 1px dashed #94a3b8;
+    border-radius: 12px;
+    padding: 32px 24px;
+    text-align: center;
+}
+
+.placeholder-etapa h3 {
+    margin: 0 0 8px;
+    font-size: 1.15rem;
+    color: #0f172a;
+}
+
+.placeholder-etapa p {
+    margin: 0;
+    color: #475569;
+    font-size: 0.95rem;
+}
+
+/* =========================================================
+   RESPONSIVIDADE — TELA 2
+========================================================= */
+
+@media (max-width: 900px) {
+    .grid-detalhes-inferior {
+        grid-template-columns: 1fr;
+    }
+
+    .barra-acoes-detalhe {
+        width: 100%;
+    }
+
+    .seletor-ativo-wrapper,
+    .botao-voltar,
+    .botao-abrir-os {
+        width: 100%;
+    }
+}
